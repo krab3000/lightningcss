@@ -1,4 +1,4 @@
 # sloparr's Docker build sends this fork as a named context (sloparr's Dockerfile, its `native`
-# stage): its builds and installs stay out. .git stays in, as sloparr's build.sh checks the commit.
+# stage): its builds stay out. Nothing tracked may be left out (node_modules are test fixtures
+# here), and .git stays in: sloparr's build.sh checks the commit, and that nothing changed.
 target
-**/node_modules
