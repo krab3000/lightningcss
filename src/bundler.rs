@@ -56,7 +56,6 @@ use parcel_sourcemap::SourceMap;
 use rayon::prelude::*;
 use std::{
   collections::HashSet,
-  fs,
   path::{Path, PathBuf},
   sync::Mutex,
 };
@@ -156,14 +155,13 @@ unsafe impl Send for FileProvider {}
 impl SourceProvider for FileProvider {
   type Error = std::io::Error;
 
+  // sloparr: never the disk (SLOPARR.md). What bundles reads through another `SourceProvider`:
+  // lightningcss-napi's `bundleAsync` with `resolver.read`, which Vite gives.
   fn read<'a>(&'a self, file: &Path) -> Result<&'a str, Self::Error> {
-    let source = fs::read_to_string(file)?;
-    let ptr = Box::into_raw(Box::new(source));
-    self.inputs.lock().unwrap().push(ptr);
-    // SAFETY: this is safe because the pointer is not dropped
-    // until the FileProvider is, and we never remove from the
-    // list of pointers stored in the vector.
-    Ok(unsafe { &*ptr })
+    Err(std::io::Error::new(
+      std::io::ErrorKind::Unsupported,
+      format!("sloparr's lightningcss reads no file from the disk: {}", file.display()),
+    ))
   }
 
   fn resolve(&self, specifier: &str, originating_file: &Path) -> Result<ResolveResult, Self::Error> {

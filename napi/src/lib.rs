@@ -187,7 +187,11 @@ mod bundle {
           channel.1.recv().unwrap()
         })
       } else {
-        Ok(std::fs::read_to_string(file)?)
+        // sloparr: never the disk (SLOPARR.md): only through `resolver.read`.
+        Err(napi::Error::from_reason(format!(
+          "sloparr's lightningcss reads files only through resolver.read: {}",
+          file.display()
+        )))
       };
 
       match source {
